@@ -8,7 +8,171 @@
 
 using namespace std;
 
+void generate_random_matrix(int **&A, int &m, int &n){
+    A = new int* [m];
+    for (int i=0;i<m;i++){
+        A[i] = new int [n];
+        for (int j=0;j<n;j++){
+            A[i][j] = rand()%100;
+        }
+    }
+}
 
+int** calculate_product_matrix(int *a, int *b, int na, int nb){
+    int **product = new int*[na];
+    for (int i=0;i<na;i++){
+        product[i] = new int[nb];
+        for (int j=0;j<nb;j++){
+            product[i][j] = a[i] * b[j];
+        }
+    }
+    return product;
+}
+
+void swap_rows(int **a, int rows, int cols, int first_row, int second_row){
+    if (first_row == second_row){
+        return;
+    }
+    
+    int *temp = *(a + first_row);
+    *(a + first_row) = *(a + second_row);
+    *(a + second_row) = temp;
+
+}
+
+void swap_columns(int **a, int rows, int cols, int first_col, int second_col){
+    if (first_col == second_col){
+        return;
+    }
+    for (int i=0;i<rows;i++){
+        int temp = a[i][first_col];
+        a[i][first_col] = a[i][second_col];
+        a[i][second_col] = temp;
+    }
+}
+
+int** transpose_matrix(int **a, int m, int n){
+    int **b = new int*[n];
+    
+    for (int i=0;i<n;i++){
+        b[i] = new int[m];
+        for (int j=0;j<m;j++){
+            b[i][j] = a[j][i];
+        }
+    }
+    
+    return b;
+}
+
+int** concatenate_matrices_by_row(int **a, int **b, int m, int n){
+    int **con = new int*[2*m];
+    for (int i =0;i<m;i++){
+        con[i] = new int[n];
+        for (int j=0;j<n;j++){
+            con[i][j] = a[i][j];
+        }
+    }
+    
+    for (int i =m;i<2*m;i++){
+        con[i] = new int[n];
+        for (int j=0;j<n;j++){
+            con[i][j] = b[i-m][j];
+        }
+    }
+    return con;
+    
+}
+
+int** concatenate_matrices_by_col(int **a, int **b, int m, int n){
+    int **con = new int*[m];
+    for (int i=0;i<m;i++){
+        con[i] = new int[2*n];
+        for (int j =0;j<n;j++){
+            con[i][j] = a[i][j];
+        }
+        for (int j=n;j<2*n;j++){
+            con[i][j] = b[i][j-n];
+        }
+    }
+    
+    return con;
+}
+
+int** multiply_matrices(int **a, int **b, int ma, int na, int mb, int nb){
+    int **product = new int*[ma];
+    // na == mb 
+    for (int i=0;i<ma; i++){
+        product[i] = new int[nb];
+        for (int j=0;j<nb;j++){
+            product[i][j]=0;
+            for (int k=0;k<mb;k++){
+                product[i][j]+= a[i][k] * b[k][j];             
+            }
+        }
+    }
+    return product;
+}
+
+int** find_largest_submatrix(int **a, int m, int n, int &m_sub, int &n_sub) {
+    int **prefix_col = new int*[m + 1];
+    for (int r = 0; r <= m; r++) {
+        prefix_col[r] = new int[n];
+        for (int c = 0; c < n; c++) {
+            if (r == 0) {
+                prefix_col[r][c] = 0;
+            } else {
+                prefix_col[r][c] = prefix_col[r - 1][c] + a[r - 1][c];
+            }
+        }
+    }
+
+    int best_sum = a[0][0];
+    int best_top = 0, best_left = 0, best_bottom = 0, best_right = 0;
+
+    for (int top = 0; top < m; top++) {
+        for (int bottom = top; bottom < m; bottom++) {
+            int cur_sum = 0;
+            int cur_left = 0;
+
+            for (int right = 0; right < n; right++) {
+                int col_val = prefix_col[bottom + 1][right] - prefix_col[top][right];
+
+                if (right == 0 || cur_sum + col_val < col_val) {
+                    cur_sum = col_val;
+                    cur_left = right;
+                } else {
+                    cur_sum += col_val;
+                }
+
+                if (cur_sum > best_sum) {
+                    best_sum = cur_sum;
+                    best_top = top;
+                    best_left = cur_left;
+                    best_bottom = bottom;
+                    best_right = right;
+                }
+            }
+        }
+    }
+
+    for (int r = 0; r <= m; r++) {
+        delete[] prefix_col[r];
+    }
+    delete[] prefix_col;
+
+    m_sub = best_bottom - best_top + 1;
+    n_sub = best_right - best_left + 1;
+
+    int **sub = new int*[m_sub];
+    for (int i = 0; i < m_sub; i++) {
+        sub[i] = new int[n_sub];
+        for (int j = 0; j < n_sub; j++) {
+            sub[i][j] = a[best_top + i][best_left + j];
+        }
+    }
+
+    return sub;
+}
 
 
 

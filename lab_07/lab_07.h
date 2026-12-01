@@ -3,6 +3,23 @@
 
 using namespace std;
 
+void generate_random_matrix(int **&A, int &m, int &n);
+
+int** calculate_product_matrix(int *a, int *b, int na, int nb);
+
+int** transpose_matrix(int **a, int m, int n);
+
+int** concatenate_matrices_by_row(int **a, int **b, int m, int n);
+
+int** concatenate_matrices_by_col(int **a, int **b, int m, int n);
+
+int** multiply_matrices(int **a, int **b, int ma, int na, int mb, int nb);
+
+
+
+
+
+
 int* find_largest_sum_subarray(int *a, int n, int &largest_sum, int &subarray_length);
 
 int* find_longest_ascending_subarray(int *a, int n, int &subarray_length);
